@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Woche 8: Fragewörter & Ja/Nein-Fragen Spiel</title>
+<style>
+  :root {
+    --navy: #1f4e79;
+    --teal: #1e6b52;
+    --crimson: #9e1b1b;
+    --amber: #d97706;
+    --bg: #f4f7fa;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Times New Roman", Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .zh {
+    font-family: "DFKai-SB", "BiauKai", "標楷體", "KaiTi", serif;
+  }
+  .py {
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy), #163a5c);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: 0.3px;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .tab-btn, .toggle-btn, .action-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.15s ease;
+  }
+  .tab-btn {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+  }
+  .tab-btn.active {
+    background: #fff;
+    color: var(--navy);
+  }
+  .toggle-btn {
+    background: #e2e8f0;
+    color: var(--text);
+    font-size: 0.85rem;
+  }
+  .toggle-btn.on {
+    background: var(--teal);
+    color: #fff;
+  }
+  main {
+    flex: 1;
+    max-width: 1040px;
+    width: 100%;
+    margin: 18px auto;
+    padding: 0 16px;
+  }
+  .rule-banner {
+    background: #fffbeb;
+    border-left: 5px solid var(--amber);
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.98rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .panel {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.07);
+    border: 1px solid var(--border);
+  }
+  .hidden { display: none !important; }
+
+  /* Mode 1: Detective / Position Swap */
+  .detective-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge {
+    background: #e0f2fe;
+    color: var(--navy);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: bold;
+  }
+  .clue-box {
+    background: #f8fafc;
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .clue-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .answer-sentence {
+    font-size: 2.1rem;
+    font-weight: bold;
+    margin: 6px 0;
+  }
+  .highlight-target {
+    background: #fef08a;
+    color: var(--crimson);
+    padding: 2px 10px;
+    border-radius: 8px;
+    border-bottom: 3px solid var(--crimson);
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .opt-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.12s, background 0.12s;
+  }
+  .opt-card:hover {
+    border-color: var(--navy);
+    transform: translateY(-2px);
+  }
+  .opt-card.correct {
+    background: #dcfce7;
+    border-color: var(--teal);
+  }
+  .opt-card.wrong {
+    background: #fee2e2;
+    border-color: var(--crimson);
+    opacity: 0.78;
+  }
+  .opt-zh {
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: var(--navy);
+  }
+  .opt-py {
+    font-size: 0.98rem;
+    color: var(--teal);
+    margin-top: 4px;
+  }
+  .feedback-bar {
+    min-height: 54px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Mode 2: Random Interview Card / Spinner */
+  .spinner-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .big-card {
+    width: 100%;
+    max-width: 680px;
+    min-height: 240px;
+    border: 3px solid var(--navy);
+    border-radius: 16px;
+    padding: 24px 20px;
+    background: linear-gradient(180deg, #ffffff, #f8fafc);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 12px 0 18px;
+    box-shadow: 0 6px 20px rgba(31,78,121,0.1);
+    transition: transform 0.15s ease;
+  }
+  .big-card.rolling {
+    transform: scale(0.98);
+    border-color: var(--amber);
+  }
+  .card-tag {
+    background: var(--teal);
+    color: #fff;
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    margin-bottom: 12px;
+  }
+  .card-q-zh {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--navy);
+    margin: 4px 0;
+  }
+  .card-q-py {
+    font-size: 1.15rem;
+    color: var(--teal);
+    margin: 4px 0;
+  }
+  .card-q-de {
+    font-size: 1rem;
+    color: var(--muted);
+    margin: 4px 0 12px;
+  }
+  .vocab-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .chip {
+    background: #e0f2fe;
+    color: #0f172a;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .btn-primary {
+    background: var(--crimson);
+    color: #fff;
+    font-size: 1.1rem;
+    padding: 12px 26px;
+    border-radius: 10px;
+  }
+  .btn-primary:hover { background: #7f1d1d; }
+  .btn-secondary {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 18px;
+  }
+
+  /* Scoreboard Footer */
+  footer {
+    background: #fff;
+    border-top: 2px solid var(--border);
+    padding: 12px 20px;
+  }
+  .scoreboard {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .team-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+  }
+  .team-name {
+    font-weight: bold;
+    color: var(--navy);
+    font-size: 0.95rem;
+  }
+  .team-score {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--crimson);
+    margin: 0 8px;
+  }
+  .score-btns button {
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .score-btns button.minus {
+    background: #94a3b8;
+  }
+  @media (max-width: 680px) {
+    .scoreboard { grid-template-columns: repeat(2, 1fr); }
+    .answer-sentence { font-size: 1.6rem; }
+    .card-q-zh { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1><span class="zh">第 8 周互动游戏</span> · Fragewörter &amp; Ja/Nein-Fragen</h1>
+  </div>
+  <div class="controls-bar">
+    <button class="tab-btn active" id="tab1" onclick="switchMode(1)">1. 位置替换侦探 (W-Fragen)</button>
+    <button class="tab-btn" id="tab2" onclick="switchMode(2)">2. 随机采访抽卡 (Interview)</button>
+    <button class="toggle-btn on" id="btnPinyin" onclick="toggleHint('pinyin')">Pīnyīn: AN</button>
+    <button class="toggle-btn on" id="btnGerman" onclick="toggleHint('german')">Deutsch: AN</button>
+  </div>
+</header>
+
+<main>
+  <div class="rule-banner">
+    <strong>Merksatz (语序黄金规则):</strong> Im Chinesischen bleiben <strong>Fragewort (疑问词)</strong> und <strong>Antwort (回答)</strong> an exakt derselben Stelle im Satz!
+  </div>
+
+  <!-- MODE 1 -->
+  <section id="mode1" class="panel">
+    <div class="detective-header">
+      <span class="badge" id="m1Progress">Frage 1 / 8</span>
+      <span style="color:var(--muted); font-size:0.9rem;">Welches Fragewort ersetzt den gelben Teil?</span>
+    </div>
+
+    <div class="clue-box">
+      <div class="clue-label">Antwortsatz (回答):</div>
+      <div class="answer-sentence zh" id="m1Sentence"></div>
+      <div class="py" id="m1SentencePy" style="color:var(--teal); font-size:1.05rem;"></div>
+      <div id="m1SentenceDe" style="color:var(--muted); font-size:0.95rem; margin-top:4px;"></div>
+    </div>
+
+    <div class="options-grid" id="m1Options"></div>
+
+    <div class="feedback-bar">
+      <div id="m1Feedback" style="font-weight:bold; color:var(--navy);">Klicke auf die passende Frage!</div>
+      <button class="action-btn btn-secondary" onclick="nextDetective()">Nächste Aufgabe →</button>
+    </div>
+  </section>
+
+  <!-- MODE 2 -->
+  <section id="mode2" class="panel hidden">
+    <div class="detective-header">
+      <span class="badge" id="m2Count">Verbleibende Karten: 12 / 12</span>
+      <div>
+        <button class="toggle-btn on" id="btnNoRepeat" onclick="toggleNoRepeat()">Ohne Zurücklegen: AN</button>
+        <button class="toggle-btn" onclick="resetCards()">Neu mischen</button>
+      </div>
+    </div>
+
+    <div class="spinner-stage">
+      <div class="big-card" id="interviewCard">
+        <span class="card-tag" id="cardCategory">Partner-Interview</span>
+        <div class="card-q-zh zh" id="cardZh">点击下方按钮抽一张问题卡！</div>
+        <div class="card-q-py py" id="cardPy">Klicke unten auf „Zufallskarte ziehen“</div>
+        <div class="card-q-de" id="cardDe">Ziehe eine Frage, lies sie vor und lass deinen Partner antworten!</div>
+        <div class="vocab-chips" id="cardChips"></div>
+      </div>
+
+      <button class="action-btn btn-primary" onclick="drawRandomCard()">🎲 Zufallskarte ziehen (随机抽卡)</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="scoreboard">
+    <div class="team-box">
+      <span class="team-name">Gruppe 1</span>
+      <span class="team-score" id="score0">0</span>
+      <div class="score-btns">
+        <button onclick="addScore(0, 1)">+</button>
+        <button class="minus" onclick="addScore(0, -1)">-</button>
+      </div>
+    </div>
+    <div class="team-box">
+      <span class="team-name">Gruppe 2</span>
+      <span class="team-score" id="score1">0</span>
+      <div class="score-btns">
+        <button onclick="addScore(1, 1)">+</button>
+        <button class="minus" onclick="addScore(1, -1)">-</button>
+      </div>
+    </div>
+    <div class="team-box">
+      <span class="team-name">Gruppe 3</span>
+      <span class="team-score" id="score2">0</span>
+      <div class="score-btns">
+        <button onclick="addScore(2, 1)">+</button>
+        <button class="minus" onclick="addScore(2, -1)">-</button>
+      </div>
+    </div>
+    <div class="team-box">
+      <span class="team-name">Gruppe 4</span>
+      <span class="team-score" id="score3">0</span>
+      <div class="score-btns">
+        <button onclick="addScore(3, 1)">+</button>
+        <button class="minus" onclick="addScore(3, -1)">-</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  let showPinyin = true;
+  let showGerman = true;
+  let noRepeat = true;
+  const scores = [0, 0, 0, 0];
+
+  const detectiveItems = [
+    {
+      prefix: "他是我的", target: "哥哥", suffix: "。",
+      py: "Tā shì wǒ de gēge.",
+      de: "Er ist mein älterer Bruder.",
+      correctIdx: 0,
+      options: [
+        { zh: "他是谁？", py: "Tā shì shéi?" },
+        { zh: "他几岁？", py: "Tā jǐ suì?" },
+        { zh: "他是哪国人？", py: "Tā shì nǎ guó rén?" },
+        { zh: "他叫什么名字？", py: "Tā jiào shénme míngzi?" }
+      ]
+    },
+    {
+      prefix: "我叫", target: "Lukas", suffix: "。",
+      py: "Wǒ jiào Lukas.",
+      de: "Ich heiße Lukas.",
+      correctIdx: 1,
+      options: [
+        { zh: "你是谁？", py: "Nǐ shì shéi?" },
+        { zh: "请问你叫什么名字？", py: "Qǐngwèn nǐ jiào shénme míngzi?" },
+        { zh: "你读什么学校？", py: "Nǐ dú shénme xuéxiào?" },
+        { zh: "你几岁？", py: "Nǐ jǐ suì?" }
+      ]
+    },
+    {
+      prefix: "我是", target: "德国人", suffix: "。",
+      py: "Wǒ shì Déguó rén.",
+      de: "Ich bin Deutsche(r).",
+      correctIdx: 2,
+      options: [
+        { zh: "你喜欢德国吗？", py: "Nǐ xǐhuan Déguó ma?" },
+        { zh: "你会说德文吗？", py: "Nǐ huì shuō Déwén ma?" },
+        { zh: "你是哪国人？", py: "Nǐ shì nǎ guó rén?" },
+        { zh: "他是谁？", py: "Tā shì shéi?" }
+      ]
+    },
+    {
+      prefix: "我", target: "十二", suffix: "岁。",
+      py: "Wǒ shí'èr suì.",
+      de: "Ich bin 12 Jahre alt.",
+      correctIdx: 0,
+      options: [
+        { zh: "你几岁？/ 你多大？", py: "Nǐ jǐ suì? / Nǐ duōdà?" },
+        { zh: "你有几个哥哥？", py: "Nǐ yǒu jǐ gè gēge?" },
+        { zh: "你叫什么名字？", py: "Nǐ jiào shénme míngzi?" },
+        { zh: "你喜欢什么？", py: "Nǐ xǐhuan shénme?" }
+      ]
+    },
+    {
+      prefix: "我读", target: "Goethe-Gymnasium", suffix: "。",
+      py: "Wǒ dú Goethe-Gymnasium.",
+      de: "Ich gehe auf das Goethe-Gymnasium.",
+      correctIdx: 3,
+      options: [
+        { zh: "你喜欢学校吗？", py: "Nǐ xǐhuan xuéxiào ma?" },
+        { zh: "你是哪国人？", py: "Nǐ shì nǎ guó rén?" },
+        { zh: "你很会做什么？", py: "Nǐ hěn huì zuò shénme?" },
+        { zh: "你读什么学校？", py: "Nǐ dú shénme xuéxiào?" }
+      ]
+    },
+    {
+      prefix: "我很会", target: "踢足球", suffix: "。",
+      py: "Wǒ hěn huì tī zúqiú.",
+      de: "Ich kann sehr gut Fußball spielen.",
+      correctIdx: 1,
+      options: [
+        { zh: "你喜欢踢足球吗？", py: "Nǐ xǐhuan tī zúqiú ma?" },
+        { zh: "你很会做什么？", py: "Nǐ hěn huì zuò shénme?" },
+        { zh: "你有没有足球？", py: "Nǐ yǒu méiyǒu zúqiú?" },
+        { zh: "他是谁？", py: "Tā shì shéi?" }
+      ]
+    },
+    {
+      prefix: "我喜欢", target: "听音乐", suffix: "。",
+      py: "Wǒ xǐhuan tīng yīnyuè.",
+      de: "Ich höre gerne Musik.",
+      correctIdx: 2,
+      options: [
+        { zh: "你会不会弹钢琴？", py: "Nǐ huì bú huì tán gāngqín?" },
+        { zh: "你有没有手机？", py: "Nǐ yǒu méiyǒu shǒujī?" },
+        { zh: "你喜欢做什么？", py: "Nǐ xǐhuan zuò shénme?" },
+        { zh: "你多大？", py: "Nǐ duōdà?" }
+      ]
+    },
+    {
+      prefix: "她是我", target: "姐姐", suffix: "。",
+      py: "Tā shì wǒ jiějie.",
+      de: "Sie ist meine ältere Schwester.",
+      correctIdx: 0,
+      options: [
+        { zh: "她是谁？", py: "Tā shì shéi?" },
+        { zh: "她喜欢看书吗？", py: "Tā xǐhuan kànshū ma?" },
+        { zh: "她读什么学校？", py: "Tā dú shénme xuéxiào?" },
+        { zh: "她是哪国人？", py: "Tā shì nǎ guó rén?" }
+      ]
+    }
+  ];
+
+  const interviewCards = [
+    {
+      cat: "Ja/Nein · 有没有 / 吗",
+      zh: "你有没有宠物？(猫 / 狗 / 兔子)",
+      py: "Nǐ yǒu méiyǒu chǒngwù? (māo / gǒu / tùzi)",
+      de: "Hast du ein Haustier? (Katze / Hund / Kaninchen)",
+      chips: ["有 / 没有", "猫 māo", "狗 gǒu", "兔子 tùzi"]
+    },
+    {
+      cat: "Ja/Nein · 有没有 / 吗",
+      zh: "你有电脑或手机吗？",
+      py: "Nǐ yǒu diànnǎo huò shǒujī ma?",
+      de: "Hast du einen Computer oder ein Handy?",
+      chips: ["电脑 diànnǎo", "手机 shǒujī", "我有……", "我没有……"]
+    },
+    {
+      cat: "Ja/Nein · 喜不喜欢 / 吗",
+      zh: "你喜不喜欢海或森林？",
+      py: "Nǐ xǐ bù xǐhuan hǎi huò sēnlín?",
+      de: "Magst du das Meer oder den Wald?",
+      chips: ["海 hǎi", "森林 sēnlín", "喜欢", "不喜欢"]
+    },
+    {
+      cat: "Ja/Nein · 会不会 / 吗",
+      zh: "你会不会说中文 / 英文？",
+      py: "Nǐ huì bú huì shuō Zhōngwén / Yīngwén?",
+      de: "Kannst du Chinesisch / Englisch sprechen?",
+      chips: ["说中文", "说德文", "说英文", "会一点 huì yìdiǎn"]
+    },
+    {
+      cat: "Ja/Nein · 会不会 / 吗",
+      zh: "你会游泳、骑马或弹钢琴吗？",
+      py: "Nǐ huì yóuyǒng, qímǎ huò tán gāngqín ma?",
+      de: "Kannst du schwimmen, reiten oder Klavier spielen?",
+      chips: ["游泳 yóuyǒng", "骑马 qímǎ", "弹钢琴 tán gāngqín"]
+    },
+    {
+      cat: "W-Frage · 谁 (shéi)",
+      zh: "他 / 她是谁？(请指一位同学或家人照片)",
+      py: "Tā shì shéi?",
+      de: "Wer ist er / sie?",
+      chips: ["同学 tóngxué", "哥哥 gēge", "姐姐 jiějie", "老师 lǎoshī"]
+    },
+    {
+      cat: "W-Frage · 什么名字",
+      zh: "请问你叫什么名字？",
+      py: "Qǐngwèn nǐ jiào shénme míngzi?",
+      de: "Entschuldigung, wie heißt du?",
+      chips: ["我叫…… Wǒ jiào..."]
+    },
+    {
+      cat: "W-Frage · 哪国人",
+      zh: "你是哪国人？",
+      py: "Nǐ shì nǎ guó rén?",
+      de: "Welche Nationalität hast du? / Woher kommst du?",
+      chips: ["德国人 Déguó rén", "中国人 Zhōngguó rén"]
+    },
+    {
+      cat: "W-Frage · 几岁 / 多大",
+      zh: "你几岁？ / 你多大？",
+      py: "Nǐ jǐ suì? / Nǐ duōdà?",
+      de: "Wie alt bist du?",
+      chips: ["十一岁 11", "十二岁 12", "十三岁 13", "十四岁 14"]
+    },
+    {
+      cat: "W-Frage · 什么学校",
+      zh: "你读什么学校？",
+      py: "Nǐ dú shénme xuéxiào?",
+      de: "Auf welche Schule gehst du?",
+      chips: ["我读……学校 Wǒ dú..."]
+    },
+    {
+      cat: "W-Frage · 很会做什么",
+      zh: "你很会做什么？",
+      py: "Nǐ hěn huì zuò shénme?",
+      de: "Was kannst du besonders gut?",
+      chips: ["画画 huàhuà", "踢足球 tī zúqiú", "游泳 yóuyǒng", "弹钢琴"]
+    },
+    {
+      cat: "W-Frage · 喜欢做什么",
+      zh: "你喜欢做什么？",
+      py: "Nǐ xǐhuan zuò shénme?",
+      de: "Was machst du gerne?",
+      chips: ["看书 kànshū", "听音乐 tīng yīnyuè", "画画 huàhuà"]
+    }
+  ];
+
+  let m1Idx = 0;
+  let remainingIndices = [...Array(interviewCards.length).keys()];
+
+  function renderDetective() {
+    const item = detectiveItems[m1Idx];
+    document.getElementById("m1Progress").textContent = `Frage ${m1Idx + 1} / ${detectiveItems.length}`;
+    document.getElementById("m1Sentence").innerHTML =
+      `${item.prefix}<span class="highlight-target">${item.target}</span>${item.suffix}`;
+    const pyEl = document.getElementById("m1SentencePy");
+    const deEl = document.getElementById("m1SentenceDe");
+    pyEl.textContent = item.py;
+    deEl.textContent = item.de;
+    pyEl.style.display = showPinyin ? "block" : "none";
+    deEl.style.display = showGerman ? "block" : "none";
+
+    const grid = document.getElementById("m1Options");
+    grid.innerHTML = "";
+    item.options.forEach((opt, idx) => {
+      const card = document.createElement("div");
+      card.className = "opt-card";
+      card.innerHTML = `
+        <div class="opt-zh zh">${opt.zh}</div>
+        <div class="opt-py py" style="display:${showPinyin ? 'block' : 'none'}">${opt.py}</div>
+      `;
+      card.onclick = () => checkDetective(card, idx === item.correctIdx, opt.zh);
+      grid.appendChild(card);
+    });
+    document.getElementById("m1Feedback").textContent = "Klicke auf die passende Frage!";
+    document.getElementById("m1Feedback").style.color = "var(--navy)";
+  }
+
+  function checkDetective(cardEl, isCorrect, zhText) {
+    const fb = document.getElementById("m1Feedback");
+    if (isCorrect) {
+      cardEl.classList.add("correct");
+      fb.textContent = `✓ Richtig! „${zhText}“ — das Fragewort steht genau an der gelben Stelle! (+1 Punkt)`;
+      fb.style.color = "var(--teal)";
+    } else {
+      cardEl.classList.add("wrong");
+      fb.textContent = "✗ Nicht ganz — schau noch einmal auf den gelben Teil im Antwortsatz!";
+      fb.style.color = "var(--crimson)";
+    }
+  }
+
+  function nextDetective() {
+    m1Idx = (m1Idx + 1) % detectiveItems.length;
+    renderDetective();
+  }
+
+  function drawRandomCard() {
+    if (remainingIndices.length === 0) {
+      remainingIndices = [...Array(interviewCards.length).keys()];
+    }
+    const cardBox = document.getElementById("interviewCard");
+    cardBox.classList.add("rolling");
+    setTimeout(() => {
+      const randPos = Math.floor(Math.random() * remainingIndices.length);
+      const chosenIdx = remainingIndices[randPos];
+      if (noRepeat) {
+        remainingIndices.splice(randPos, 1);
+      }
+      const c = interviewCards[chosenIdx];
+      document.getElementById("cardCategory").textContent = c.cat;
+      document.getElementById("cardZh").textContent = c.zh;
+      const pyEl = document.getElementById("cardPy");
+      const deEl = document.getElementById("cardDe");
+      pyEl.textContent = c.py;
+      deEl.textContent = c.de;
+      pyEl.style.display = showPinyin ? "block" : "none";
+      deEl.style.display = showGerman ? "block" : "none";
+
+      const chipsBox = document.getElementById("cardChips");
+      chipsBox.innerHTML = "";
+      c.chips.forEach(ch => {
+        const span = document.createElement("span");
+        span.className = "chip zh";
+        span.textContent = ch;
+        chipsBox.appendChild(span);
+      });
+      document.getElementById("m2Count").textContent =
+        `Verbleibende Karten: ${remainingIndices.length} / ${interviewCards.length}`;
+      cardBox.classList.remove("rolling");
+    }, 160);
+  }
+
+  function resetCards() {
+    remainingIndices = [...Array(interviewCards.length).keys()];
+    document.getElementById("m2Count").textContent =
+      `Verbleibende Karten: ${remainingIndices.length} / ${interviewCards.length}`;
+    drawRandomCard();
+  }
+
+  function toggleNoRepeat() {
+    noRepeat = !noRepeat;
+    const btn = document.getElementById("btnNoRepeat");
+    btn.textContent = `Ohne Zurücklegen: ${noRepeat ? "AN" : "AUS"}`;
+    btn.classList.toggle("on", noRepeat);
+  }
+
+  function toggleHint(type) {
+    if (type === "pinyin") {
+      showPinyin = !showPinyin;
+      const btn = document.getElementById("btnPinyin");
+      btn.textContent = `Pīnyīn: ${showPinyin ? "AN" : "AUS"}`;
+      btn.classList.toggle("on", showPinyin);
+    } else {
+      showGerman = !showGerman;
+      const btn = document.getElementById("btnGerman");
+      btn.textContent = `Deutsch: ${showGerman ? "AN" : "AUS"}`;
+      btn.classList.toggle("on", showGerman);
+    }
+    renderDetective();
+    document.getElementById("cardPy").style.display = showPinyin ? "block" : "none";
+    document.getElementById("cardDe").style.display = showGerman ? "block" : "none";
+  }
+
+  function switchMode(m) {
+    document.getElementById("mode1").classList.toggle("hidden", m !== 1);
+    document.getElementById("mode2").classList.toggle("hidden", m !== 2);
+    document.getElementById("tab1").classList.toggle("active", m === 1);
+    document.getElementById("tab2").classList.toggle("active", m === 2);
+  }
+
+  function addScore(teamIdx, delta) {
+    scores[teamIdx] = Math.max(0, scores[teamIdx] + delta);
+    document.getElementById(`score${teamIdx}`).textContent = scores[teamIdx];
+  }
+
+  renderDetective();
+</script>
+</body>
+</html>

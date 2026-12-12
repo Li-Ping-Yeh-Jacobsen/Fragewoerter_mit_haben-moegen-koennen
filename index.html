@@ -499,4 +499,263 @@
         { zh: "你喜欢学校吗？", py: "Nǐ xǐhuan xuéxiào ma?" },
         { zh: "你是哪国人？", py: "Nǐ shì nǎ guó rén?" },
         { zh: "你很会做什么？", py: "Nǐ hěn huì zuò shénme?" },
-        { zh: "你读什么
+        { zh: "你读什么学校？", py: "Nǐ dú shénme xuéxiào?" }
+      ]
+    },
+    {
+      prefix: "我很会", target: "踢足球", suffix: "。",
+      py: "Wǒ hěn huì tī zúqiú.",
+      de: "Ich kann sehr gut Fußball spielen.",
+      correctIdx: 1,
+      options: [
+        { zh: "你喜欢踢足球吗？", py: "Nǐ xǐhuan tī zúqiú ma?" },
+        { zh: "你很会做什么？", py: "Nǐ hěn huì zuò shénme?" },
+        { zh: "你有没有足球？", py: "Nǐ yǒu méiyǒu zúqiú?" },
+        { zh: "他是谁？", py: "Tā shì shéi?" }
+      ]
+    },
+    {
+      prefix: "我喜欢", target: "听音乐", suffix: "。",
+      py: "Wǒ xǐhuan tīng yīnyuè.",
+      de: "Ich höre gerne Musik.",
+      correctIdx: 2,
+      options: [
+        { zh: "你会不会弹钢琴？", py: "Nǐ huì bú huì tán gāngqín?" },
+        { zh: "你有没有手机？", py: "Nǐ yǒu méiyǒu shǒujī?" },
+        { zh: "你喜欢做什么？", py: "Nǐ xǐhuan zuò shénme?" },
+        { zh: "你多大？", py: "Nǐ duōdà?" }
+      ]
+    },
+    {
+      prefix: "她是我", target: "姐姐", suffix: "。",
+      py: "Tā shì wǒ jiějie.",
+      de: "Sie ist meine ältere Schwester.",
+      correctIdx: 0,
+      options: [
+        { zh: "她是谁？", py: "Tā shì shéi?" },
+        { zh: "她喜欢看书吗？", py: "Tā xǐhuan kànshū ma?" },
+        { zh: "她读什么学校？", py: "Tā dú shénme xuéxiào?" },
+        { zh: "她是哪国人？", py: "Tā shì nǎ guó rén?" }
+      ]
+    }
+  ];
+
+  const interviewCards = [
+    {
+      cat: "Ja/Nein · 有没有 / 吗",
+      zh: "你有没有宠物？(猫 / 狗 / 兔子)",
+      py: "Nǐ yǒu méiyǒu chǒngwù? (māo / gǒu / tùzi)",
+      de: "Hast du ein Haustier? (Katze / Hund / Kaninchen)",
+      chips: ["有 / 没有", "猫 māo", "狗 gǒu", "兔子 tùzi"]
+    },
+    {
+      cat: "Ja/Nein · 有没有 / 吗",
+      zh: "你有电脑或手机吗？",
+      py: "Nǐ yǒu diànnǎo huò shǒujī ma?",
+      de: "Hast du einen Computer oder ein Handy?",
+      chips: ["电脑 diànnǎo", "手机 shǒujī", "我有……", "我没有……"]
+    },
+    {
+      cat: "Ja/Nein · 喜不喜欢 / 吗",
+      zh: "你喜不喜欢海或森林？",
+      py: "Nǐ xǐ bù xǐhuan hǎi huò sēnlín?",
+      de: "Magst du das Meer oder den Wald?",
+      chips: ["海 hǎi", "森林 sēnlín", "喜欢", "不喜欢"]
+    },
+    {
+      cat: "Ja/Nein · 会不会 / 吗",
+      zh: "你会不会说中文 / 英文？",
+      py: "Nǐ huì bú huì shuō Zhōngwén / Yīngwén?",
+      de: "Kannst du Chinesisch / Englisch sprechen?",
+      chips: ["说中文", "说德文", "说英文", "会一点 huì yìdiǎn"]
+    },
+    {
+      cat: "Ja/Nein · 会不会 / 吗",
+      zh: "你会游泳、骑马或弹钢琴吗？",
+      py: "Nǐ huì yóuyǒng, qímǎ huò tán gāngqín ma?",
+      de: "Kannst du schwimmen, reiten oder Klavier spielen?",
+      chips: ["游泳 yóuyǒng", "骑马 qímǎ", "弹钢琴 tán gāngqín"]
+    },
+    {
+      cat: "W-Frage · 谁 (shéi)",
+      zh: "他 / 她是谁？(请指一位同学或家人照片)",
+      py: "Tā shì shéi?",
+      de: "Wer ist er / sie?",
+      chips: ["同学 tóngxué", "哥哥 gēge", "姐姐 jiějie", "老师 lǎoshī"]
+    },
+    {
+      cat: "W-Frage · 什么名字",
+      zh: "请问你叫什么名字？",
+      py: "Qǐngwèn nǐ jiào shénme míngzi?",
+      de: "Entschuldigung, wie heißt du?",
+      chips: ["我叫…… Wǒ jiào..."]
+    },
+    {
+      cat: "W-Frage · 哪国人",
+      zh: "你是哪国人？",
+      py: "Nǐ shì nǎ guó rén?",
+      de: "Welche Nationalität hast du? / Woher kommst du?",
+      chips: ["德国人 Déguó rén", "中国人 Zhōngguó rén"]
+    },
+    {
+      cat: "W-Frage · 几岁 / 多大",
+      zh: "你几岁？ / 你多大？",
+      py: "Nǐ jǐ suì? / Nǐ duōdà?",
+      de: "Wie alt bist du?",
+      chips: ["十一岁 11", "十二岁 12", "十三岁 13", "十四岁 14"]
+    },
+    {
+      cat: "W-Frage · 什么学校",
+      zh: "你读什么学校？",
+      py: "Nǐ dú shénme xuéxiào?",
+      de: "Auf welche Schule gehst du?",
+      chips: ["我读……学校 Wǒ dú..."]
+    },
+    {
+      cat: "W-Frage · 很会做什么",
+      zh: "你很会做什么？",
+      py: "Nǐ hěn huì zuò shénme?",
+      de: "Was kannst du besonders gut?",
+      chips: ["画画 huàhuà", "踢足球 tī zúqiú", "游泳 yóuyǒng", "弹钢琴"]
+    },
+    {
+      cat: "W-Frage · 喜欢做什么",
+      zh: "你喜欢做什么？",
+      py: "Nǐ xǐhuan zuò shénme?",
+      de: "Was machst du gerne?",
+      chips: ["看书 kànshū", "听音乐 tīng yīnyuè", "画画 huàhuà"]
+    }
+  ];
+
+  let m1Idx = 0;
+  let remainingIndices = [...Array(interviewCards.length).keys()];
+
+  function renderDetective() {
+    const item = detectiveItems[m1Idx];
+    document.getElementById("m1Progress").textContent = `Frage ${m1Idx + 1} / ${detectiveItems.length}`;
+    document.getElementById("m1Sentence").innerHTML =
+      `${item.prefix}<span class="highlight-target">${item.target}</span>${item.suffix}`;
+    const pyEl = document.getElementById("m1SentencePy");
+    const deEl = document.getElementById("m1SentenceDe");
+    pyEl.textContent = item.py;
+    deEl.textContent = item.de;
+    pyEl.style.display = showPinyin ? "block" : "none";
+    deEl.style.display = showGerman ? "block" : "none";
+
+    const grid = document.getElementById("m1Options");
+    grid.innerHTML = "";
+    item.options.forEach((opt, idx) => {
+      const card = document.createElement("div");
+      card.className = "opt-card";
+      card.innerHTML = `
+        <div class="opt-zh zh">${opt.zh}</div>
+        <div class="opt-py py" style="display:${showPinyin ? 'block' : 'none'}">${opt.py}</div>
+      `;
+      card.onclick = () => checkDetective(card, idx === item.correctIdx, opt.zh);
+      grid.appendChild(card);
+    });
+    document.getElementById("m1Feedback").textContent = "Klicke auf die passende Frage!";
+    document.getElementById("m1Feedback").style.color = "var(--navy)";
+  }
+
+  function checkDetective(cardEl, isCorrect, zhText) {
+    const fb = document.getElementById("m1Feedback");
+    if (isCorrect) {
+      cardEl.classList.add("correct");
+      fb.textContent = `✓ Richtig! „${zhText}“ — das Fragewort steht genau an der gelben Stelle! (+1 Punkt)`;
+      fb.style.color = "var(--teal)";
+    } else {
+      cardEl.classList.add("wrong");
+      fb.textContent = "✗ Nicht ganz — schau noch einmal auf den gelben Teil im Antwortsatz!";
+      fb.style.color = "var(--crimson)";
+    }
+  }
+
+  function nextDetective() {
+    m1Idx = (m1Idx + 1) % detectiveItems.length;
+    renderDetective();
+  }
+
+  function drawRandomCard() {
+    if (remainingIndices.length === 0) {
+      remainingIndices = [...Array(interviewCards.length).keys()];
+    }
+    const cardBox = document.getElementById("interviewCard");
+    cardBox.classList.add("rolling");
+    setTimeout(() => {
+      const randPos = Math.floor(Math.random() * remainingIndices.length);
+      const chosenIdx = remainingIndices[randPos];
+      if (noRepeat) {
+        remainingIndices.splice(randPos, 1);
+      }
+      const c = interviewCards[chosenIdx];
+      document.getElementById("cardCategory").textContent = c.cat;
+      document.getElementById("cardZh").textContent = c.zh;
+      const pyEl = document.getElementById("cardPy");
+      const deEl = document.getElementById("cardDe");
+      pyEl.textContent = c.py;
+      deEl.textContent = c.de;
+      pyEl.style.display = showPinyin ? "block" : "none";
+      deEl.style.display = showGerman ? "block" : "none";
+
+      const chipsBox = document.getElementById("cardChips");
+      chipsBox.innerHTML = "";
+      c.chips.forEach(ch => {
+        const span = document.createElement("span");
+        span.className = "chip zh";
+        span.textContent = ch;
+        chipsBox.appendChild(span);
+      });
+      document.getElementById("m2Count").textContent =
+        `Verbleibende Karten: ${remainingIndices.length} / ${interviewCards.length}`;
+      cardBox.classList.remove("rolling");
+    }, 160);
+  }
+
+  function resetCards() {
+    remainingIndices = [...Array(interviewCards.length).keys()];
+    document.getElementById("m2Count").textContent =
+      `Verbleibende Karten: ${remainingIndices.length} / ${interviewCards.length}`;
+    drawRandomCard();
+  }
+
+  function toggleNoRepeat() {
+    noRepeat = !noRepeat;
+    const btn = document.getElementById("btnNoRepeat");
+    btn.textContent = `Ohne Zurücklegen: ${noRepeat ? "AN" : "AUS"}`;
+    btn.classList.toggle("on", noRepeat);
+  }
+
+  function toggleHint(type) {
+    if (type === "pinyin") {
+      showPinyin = !showPinyin;
+      const btn = document.getElementById("btnPinyin");
+      btn.textContent = `Pīnyīn: ${showPinyin ? "AN" : "AUS"}`;
+      btn.classList.toggle("on", showPinyin);
+    } else {
+      showGerman = !showGerman;
+      const btn = document.getElementById("btnGerman");
+      btn.textContent = `Deutsch: ${showGerman ? "AN" : "AUS"}`;
+      btn.classList.toggle("on", showGerman);
+    }
+    renderDetective();
+    document.getElementById("cardPy").style.display = showPinyin ? "block" : "none";
+    document.getElementById("cardDe").style.display = showGerman ? "block" : "none";
+  }
+
+  function switchMode(m) {
+    document.getElementById("mode1").classList.toggle("hidden", m !== 1);
+    document.getElementById("mode2").classList.toggle("hidden", m !== 2);
+    document.getElementById("tab1").classList.toggle("active", m === 1);
+    document.getElementById("tab2").classList.toggle("active", m === 2);
+  }
+
+  function addScore(teamIdx, delta) {
+    scores[teamIdx] = Math.max(0, scores[teamIdx] + delta);
+    document.getElementById(`score${teamIdx}`).textContent = scores[teamIdx];
+  }
+
+  renderDetective();
+</script>
+</body>
+</html>
